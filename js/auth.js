@@ -1,0 +1,10 @@
+/* Auth bridge: session PHP adalah otoritas autentikasi; data localStorage hanya untuk tampilan modul lama. */
+const Auth = {
+ dir:{superadmin:'admin',admin:'admin',guru:'teacher',siswa:'student'},
+ me(){try{const u=JSON.parse(sessionStorage.getItem('smk_user')||'null');return u&&u.role?{id:(u.role==='superadmin'?'a1':u.external_id),nama:u.name,username:u.username,role:u.role,email:''}:null}catch{return null}},
+ home:(role,pre='')=>`${pre}${Auth.dir[role]}/dashboard.html`,
+ async login(u,p,remember){try{const r=await fetch('api/login.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});const d=await r.json();if(!r.ok||!d.ok)return d.message||'Login gagal.';sessionStorage.setItem('smk_user',JSON.stringify(d.user));sessionStorage.setItem('smk_csrf',d.csrf);return {id:d.user.external_id,nama:d.user.name,username:d.user.username,role:d.user.role}}catch(e){return 'Tidak dapat terhubung ke backend PHP. Pastikan Apache dan MySQL berjalan.'}},
+ async logout(pre=''){const csrf=sessionStorage.getItem('smk_csrf')||'';try{await fetch(pre+'api/logout.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:'{}'})}catch{}sessionStorage.removeItem('smk_user');sessionStorage.removeItem('smk_csrf');location.replace(pre+'login.html')},
+ watch(){if(Auth._w)return;Auth._w=1;const chk=async()=>{try{const r=await fetch('../api/session_check.php',{credentials:'same-origin',cache:'no-store'});if(r.status===401){sessionStorage.removeItem('smk_user');sessionStorage.removeItem('smk_csrf');location.replace('../login.html')}else if(r.ok){const j=await r.json();if(j&&j.now)window.srvOffset=j.now-Date.now()}}catch{}};setTimeout(chk,800);setInterval(chk,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})},
+ guard(dir){const m=Auth.me();if(!m){location.replace('../login.html');return null}if(Auth.dir[m.role]!==dir){location.replace('../'+Auth.dir[m.role]+'/dashboard.html');return null}Auth.watch();return m}
+};

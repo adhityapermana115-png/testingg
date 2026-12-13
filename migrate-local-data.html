@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Migrasi Data Lokal SMAKOM</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            padding: 24px;
+            background: #f5f7fb
+        }
+
+        .migration {
+            max-width: 850px;
+            margin: 30px auto
+        }
+
+        .migration textarea {
+            width: 100%;
+            min-height: 260px;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font: 13px monospace
+        }
+
+        .migration .msg {
+            padding: 12px;
+            border-radius: 9px;
+            margin: 12px 0
+        }
+
+        .migration .ok {
+            background: #dcfce7;
+            color: #166534
+        }
+
+        .migration .bad {
+            background: #fee2e2;
+            color: #991b1b
+        }
+    </style>
+</head>
+
+<body>
+    <main class="card pad migration">
+        <h1>Migrasi Data Lokal SMAKOM</h1>
+        <p>Halaman ini digunakan jika data lama tersimpan di localStorage browser dengan key <b>smakom_db_v3</b> dan
+            belum ada di origin localhost XAMPP.</p>
+        <ol>
+            <li>Buka website lama pada browser yang sama.</li>
+            <li>Buka DevTools → Console, jalankan <code>copy(localStorage.getItem('smakom_db_v3'))</code>.</li>
+            <li>Kembali ke halaman ini pada alamat XAMPP, lalu tempelkan JSON di bawah.</li>
+            <li>Klik Simpan Data Lokal. Setelah itu login Admin dan jalankan Sinkronkan data master.</li>
+        </ol><textarea id="payload" placeholder="Tempel hasil copy(...) di sini"></textarea>
+        <div id="message"></div><button class="btn pri" id="save">Simpan Data Lokal</button> <a class="btn"
+            href="login.html">Kembali ke Login</a>
+    </main>
+    <script>document.getElementById('save').onclick = () => { const m = document.getElementById('message'); try { const d = JSON.parse(document.getElementById('payload').value); if (!d || !Array.isArray(d.accounts) || !Array.isArray(d.siswa) || !Array.isArray(d.guru) || !Array.isArray(d.kelas) || !Array.isArray(d.absensi)) throw Error('Format data bukan database SMAKOM yang dikenali.'); localStorage.setItem('smakom_db_v3', JSON.stringify(d)); m.className = 'msg ok'; m.textContent = 'Data lokal tersimpan. Sekarang login Admin lalu klik Sinkronkan data master di halaman Manajemen Absensi.' } catch (e) { m.className = 'msg bad'; m.textContent = 'Gagal: ' + e.message } };</script>
+</body>
+
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk – SMAKOM LOGIN</title>
+<link rel="icon" href="assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+</head>
+<body>
+<div class="login">
+  <section class="lv">
+    <div class="brand"><img src="assets/logo.png" alt="Logo SMK Komputer Indonesia"><div><b>SMK KOMPUTER INDONESIA</b><small>ATTENDANCE</small></div></div>
+    <div>
+      <h1>Digital Attendance Management System</h1>
+      <p>Platform absensi SMK Komputer Indonesia untuk mencatat kehadiran, mengelola izin, dan menyusun laporan dalam satu tempat.</p>
+      <ul><li><i data-lucide="qr-code"></i>Absensi cepat dan tercatat otomatis</li><li><i data-lucide="mail-check"></i>Pengajuan izin dan sakit yang transparan</li><li><i data-lucide="bar-chart-3"></i>Laporan kehadiran siap cetak</li></ul>
+    </div>
+    <small>SMK KOMPUTER INDONESIA</small>
+  </section>
+  <section class="lf"><div>
+    <form id="lf" autocomplete="off">
+      <h2>Selamat Datang Kembali</h2>
+      <p>Silakan masuk menggunakan akun sekolah Anda</p>
+      <div class="err" id="err" hidden></div>
+      <label class="fld"><span>Username / NISN</span><input id="un" required autofocus placeholder="Masukkan username atau NISN"></label>
+      <label class="fld"><span>Password</span><div class="eyew"><input id="pw" type="password" required placeholder="Masukkan password"><button type="button" id="eye" aria-label="Tampilkan password"><i data-lucide="eye"></i></button></div></label>
+      <label class="chk"><input type="checkbox" id="rm"> Ingat saya</label>
+      <button class="btn pri" id="sb">Masuk</button>
+    </form>
+    <footer>© 2026 SMK Komputer Indonesia. All Rights Reserved.</footer>
+  </div></section>
+</div>
+<div id="modal"></div><div id="toasts"></div>
+<script src="js/database.js"></script><script src="js/auth.js"></script><script src="js/app.js"></script>
+<script>
+const m0=Auth.me();if(m0)location.replace(Auth.home(m0.role));
+$('#eye').onclick=()=>{const i=$('#pw');i.type=i.type==='password'?'text':'password';$('#eye').innerHTML=`<i data-lucide="${i.type==='password'?'eye':'eye-off'}"></i>`;lucide.createIcons()};
+$('#lf').onsubmit=e=>{e.preventDefault();const b=$('#sb');b.classList.add('load');b.disabled=true;$('#err').hidden=true;
+  (async()=>{const r=await Auth.login($('#un').value,$('#pw').value,$('#rm').checked);
+    if(typeof r==='string'){b.classList.remove('load');b.disabled=false;$('#err').textContent=r;$('#err').hidden=false;toast(r,'bad')}
+    else{toast(`Selamat datang, ${r.nama}`);setTimeout(()=>location.replace(Auth.home(r.role)),300)}})()};
+lucide.createIcons();
+</script>
+</body>
+</html>
